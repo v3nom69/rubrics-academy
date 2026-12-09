@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rubrics Academy Practice Project — James Kenneth Columna</title>
+  <meta name="description" content="Handshake AI Skills Studio Rubrics Academy practice project by James Kenneth Columna: realistic multi-step prompt, synthetic rubric audit (v1 to v2), and interactive side-by-side LLM evaluation workbench." />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #121722;
+      --surface-2: #181f2e;
+      --surface-3: #1e2738;
+      --border: #263044;
+      --border-hi: #364561;
+      --text: #e2e8f0;
+      --muted: #8a99b3;
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --purple: #c084fc;
+      --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.58;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .wrapper {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 5rem;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 1.15rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.75rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .brand-name {
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-sub {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    nav {
+      display: flex;
+      gap: 1.15rem;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 0.3rem 0.7rem;
+      border-radius: 6px;
+      color: var(--accent-2);
+    }
+
+    .pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      box-shadow: 0 0 8px var(--accent-2);
+    }
+
+    /* Panels & Hero */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.35rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 1.25rem;
+      margin-bottom: 2.25rem;
+    }
+
+    .panel-label {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .hero h1 {
+      font-size: 1.72rem;
+      line-height: 1.24;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .author-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 0.2rem 0.55rem;
+      border-radius: 5px;
+    }
+
+    .tag.cyan { border-color: rgba(56, 189, 248, 0.4); color: var(--accent); background: rgba(56, 189, 248, 0.09); }
+    .tag.green { border-color: rgba(52, 211, 153, 0.4); color: var(--accent-2); background: rgba(52, 211, 153, 0.09); }
+    .tag.warn { border-color: rgba(251, 191, 36, 0.4); color: var(--warn); background: rgba(251, 191, 36, 0.09); }
+    .tag.danger { border-color: rgba(248, 113, 113, 0.4); color: var(--danger); background: rgba(248, 113, 113, 0.1); }
+    .tag.purple { border-color: rgba(192, 132, 252, 0.4); color: var(--purple); background: rgba(192, 132, 252, 0.1); }
+
+    .actions {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 0.52rem 0.9rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: border-color 0.15s ease, transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn:hover { border-color: var(--accent); background: var(--surface-3); text-decoration: none; }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0b0e14;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: #60ccf9; border-color: #60ccf9; color: #0b0e14; }
+
+    /* KPI Metrics Card */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    .kpi-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.75rem 0.85rem;
+    }
+
+    .kpi-k {
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    .kpi-v {
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 0.2rem;
+    }
+
+    .kpi-sub {
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    .resume-map {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent-2);
+      border-radius: 6px;
+      padding: 0.75rem 0.9rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .resume-map strong { color: var(--text); }
+
+    /* Sections */
+    section { margin-bottom: 2.5rem; }
+
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .sec-head h2 {
+      font-family: var(--mono);
+      font-size: 1.02rem;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .sec-desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Prompt Box */
+    .prompt-box {
+      background: #090d13;
+      border: 1px solid var(--border-hi);
+      border-radius: 8px;
+      padding: 1.25rem 1.35rem;
+      font-size: 0.91rem;
+      line-height: 1.65;
+    }
+
+    .prompt-box .p-meta {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .prompt-box ol, .prompt-box ul {
+      margin: 0.65rem 0 0.85rem 1.3rem;
+    }
+
+    .prompt-box li {
+      margin-bottom: 0.45rem;
+      color: #d7e2f0;
+    }
+
+    .prompt-box code {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      color: var(--accent);
+    }
+
+    /* Decomposition Grid */
+    .decomp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .decomp-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.1rem;
+    }
+
+    .decomp-card h3 {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      margin-bottom: 0.7rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .decomp-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      font-size: 0.85rem;
+    }
+
+    .decomp-list li {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.55rem 0.7rem;
+      color: #cfd9e7;
+    }
+
+    .decomp-list li span.cid {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+
+    /* Tabs & Filters */
+    .tab-bar, .filter-bar {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn, .filter-btn {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.38rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover, .filter-btn:hover { border-color: var(--border-hi); color: var(--text); }
+
+    .tab-btn.active, .filter-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Diff Audit Cards */
+    .diff-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .diff-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .diff-head {
+      background: var(--surface-2);
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+    }
+
+    .diff-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+
+    .diff-col {
+      padding: 1rem;
+      font-size: 0.86rem;
+    }
+
+    .diff-col.before {
+      background: rgba(248, 113, 113, 0.04);
+      border-right: 1px solid var(--border);
+    }
+
+    .diff-col.after {
+      background: rgba(52, 211, 153, 0.04);
+    }
+
+    .col-label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .col-label.bad { color: var(--danger); }
+    .col-label.good { color: var(--accent-2); }
+
+    .diff-note {
+      padding: 0.7rem 1rem;
+      border-top: 1px solid var(--border);
+      background: #0d121b;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .diff-note strong { color: var(--text); }
+
+    /* Production Rubric Table */
+    .rubric-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: 0.8rem 0.9rem;
+      background: var(--surface-2);
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.85rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr.penalty-row { background: rgba(248, 113, 113, 0.045); }
+
+    .weight-badge {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.22rem 0.52rem;
+      border-radius: 5px;
+      display: inline-block;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .w-pos { background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .w-crit { background: rgba(52, 211, 153, 0.14); color: var(--accent-2); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .w-neg { background: rgba(248, 113, 113, 0.14); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.35); }
+
+    .crit-text { color: var(--text); font-weight: 500; margin-bottom: 0.3rem; }
+    .crit-rule { font-size: 0.8rem; color: var(--muted); }
+
+    /* Interactive Grader */
+    .score-banner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .model-score-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 1.1rem 1.2rem;
+    }
+
+    .model-score-card.winner {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.2);
+    }
+
+    .ms-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.55rem;
+      gap: 0.5rem;
+    }
+
+    .ms-name {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .ms-pct {
+      font-family: var(--mono);
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.55rem 0 0.65rem;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .ms-meta {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .response-preview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .resp-card {
+      background: #090d13;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      font-size: 0.82rem;
+    }
+
+    .resp-card h4 {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      margin-bottom: 0.6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .resp-snippet {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      white-space: pre-wrap;
+      line-height: 1.5;
+      max-height: 255px;
+      overflow-y: auto;
+    }
+
+    .toggle-btn {
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 0.3rem 0.62rem;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      min-width: 78px;
+      transition: all 0.12s ease;
+    }
+
+    .toggle-btn.pass {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.5);
+      color: var(--accent-2);
+    }
+
+    .toggle-btn.fail {
+      background: rgba(248, 113, 113, 0.14);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: var(--danger);
+    }
+
+    .toggle-btn.clean {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+    }
+
+    .verdict-box {
+      margin-top: 1rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border-hi);
+      border-left: 3px solid var(--accent);
+      border-radius: 7px;
+      padding: 0.95rem 1.1rem;
+      font-size: 0.87rem;
+    }
+
+    .verdict-box h4 {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 1.25rem;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--surface-2);
+      border: 1px solid var(--accent-2);
+      color: var(--accent-2);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 0.6rem 1rem;
+      border-radius: 7px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .hero-grid, .decomp-grid, .diff-body, .score-banner, .response-preview-grid {
+        grid-template-columns: 1fr;
+      }
+      .diff-col.before {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header>
+      <div class="brand-row">
+        <div class="brand-name">
+          <a href="https://v3nom69.github.io/" target="_blank" rel="noopener" style="color: var(--muted); font-weight: 500;">← v3nom69.github.io</a>
+          <span>/</span>
+          <span>RUBRICS ACADEMY PROJECT</span>
+        </div>
+        <div class="brand-sub">James Kenneth Columna • B.S. Mechanical Engineering • AI Evaluator &amp; Python Developer</div>
+      </div>
+      <nav>
+        <a href="#prompt">01 Prompt</a>
+        <a href="#breakdown">02 Breakdown</a>
+        <a href="#audit">03 Rubric Audit</a>
+        <a href="#grader">04 Live Grader</a>
+      </nav>
+      <div class="badge-pill">
+        <span class="pulse"></span> HANDSHAKE AISS MISSION
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <div class="hero-grid">
+      <div class="panel hero">
+        <div class="panel-label">
+          <span>AI SKILLS STUDIO // RUBRICS ACADEMY</span>
+          <span>MANILA, PH</span>
+        </div>
+        <h1>Multimodal Video Physics QA &amp; Shift Handoff Evaluation Rubric</h1>
+        <p>
+          A complete Rubrics Academy practice project built directly from my real-world background in
+          <strong>Mechanical Engineering</strong>, <strong>frame-by-frame video physics annotation</strong> (Welocalize),
+          <strong>bilingual English/Tagalog RLHF &amp; rationale writing</strong> (Outlier.AI),
+          <strong>high-accuracy shift operations</strong>, and <strong>Python QA tooling</strong>.
+          It demonstrates decomposing a realistic multi-step prompt, auditing and repairing a flawed synthetic rubric,
+          and scoring competing LLM responses with atomic criteria, calibrated weights, and clear rationales.
+        </p>
+        <div class="author-tags">
+          <span class="tag cyan">Multi-Step Prompt Design</span>
+          <span class="tag green">Synthetic Rubric Audit (v1 → v2)</span>
+          <span class="tag purple">Criteria • Weights • Rationales</span>
+          <span class="tag warn">30 FPS Physics QA</span>
+          <span class="tag">EN / Tagalog Localization</span>
+          <span class="tag">Python 3 Validator</span>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" onclick="downloadJSON()">Download Rubric JSON ↓</button>
+          <button class="btn" onclick="copyMarkdown()">Copy Markdown Rubric</button>
+          <button class="btn" onclick="copyPrompt()">Copy Full Prompt</button>
+          <a class="btn" href="#grader">Launch Interactive Grader →</a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-label">
+          <span>AUDIT TELEMETRY</span>
+          <span style="color: var(--accent-2);">BINARY PASS/FAIL</span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-k">CRITERIA REFINED</div>
+            <div class="kpi-v">6 → 14</div>
+            <div class="kpi-sub">11 positive + 3 penalties</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-k">POSITIVE WEIGHT POOL</div>
+            <div class="kpi-v">30 pts</div>
+            <div class="kpi-sub">Normalized to 0–100%</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-k">SYNTHETIC DEFECTS FIXED</div>
+            <div class="kpi-v">6 types</div>
+            <div class="kpi-sub">Stacked, vague, unpenalized</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-k">PENALTY SAFEGUARDS</div>
+            <div class="kpi-v">-8 pts max</div>
+            <div class="kpi-sub">Hallucinations &amp; math bugs</div>
+          </div>
+        </div>
+        <div class="resume-map">
+          <strong>Resume-to-Prompt Grounding:</strong> Built from real workflows across
+          <strong>Colegio De Muntinlupa</strong> (Statics, Dynamics &amp; Mechanics),
+          <strong>Welocalize</strong> (bounding boxes, temporal tracking &amp; physics glitches),
+          <strong>Outlier.AI</strong> (Tagalog model ranking &amp; rubric rationales),
+          <strong>CrowdGen / Freelance QA</strong> (peer audits &amp; edge-case resolution), and
+          <strong>McDonald's</strong> (standardized high-volume shift handoffs).
+        </div>
+      </div>
+    </div>
+
+    <!-- 01 Multi-Step Prompt -->
+    <section id="prompt">
+      <div class="sec-head">
+        <h2>01 // REALISTIC MULTI-STEP PROMPT</h2>
+        <span class="tag cyan">DOMAIN: VIDEO PHYSICS QA + OPS + TAGALOG + PYTHON</span>
+      </div>
+      <p class="sec-desc">
+        Strong evaluation rubrics start with a realistic, unambiguous, multi-step prompt containing explicit deliverables,
+        verifiable quantitative constraints, and domain edge cases that expose superficial LLM answers.
+      </p>
+      <div class="prompt-box" id="promptContent">
+        <div class="p-meta">
+          <span>PROMPT_ID: RA-JKC-2026-01</span>
+          <span>TARGET: PRODUCTION QA SOP + CODE</span>
+        </div>
+        <p>
+          <strong>Context:</strong> I am the QA Lead for a 3-person remote AI data annotation pod in Metro Manila
+          (running weekday daytime and overnight PHT shifts) auditing 60-second synthetic and real-world robotics video
+          clips (<code>30 fps</code>, <code>1,800 frames/clip</code>) for a computer vision benchmark. Our annotators track
+          bounding boxes, polygons, and physical cause-and-effect anomalies.
+        </p>
+        <p style="margin-top: 0.65rem;">
+          <strong>Task:</strong> Create a complete, production-ready <strong>Video Physics QA &amp; Shift Handoff Kit</strong>
+          containing <strong>exactly four sections</strong>:
+        </p>
+        <ol>
+          <li>
+            <strong>Physics &amp; Motion Anomaly Taxonomy (Table):</strong> Define <strong>5 distinct anomaly categories</strong>
+            covering (a) object permanence loss during occlusion, (b) rigid-body interpenetration / collision failure,
+            (c) gravity or free-fall acceleration violation, (d) temporal bounding-box ID-switch drift, and
+            (e) impossible joint/kinematic articulation. For each category, specify: <em>Observable Frame Symptom</em>,
+            <em>Frame-Window Check Rule (in frames &amp; seconds at 30 fps)</em>, <em>Severity Tier (Critical vs. Minor)</em>,
+            and <em>Concrete Pass/Fail Example</em>.
+          </li>
+          <li>
+            <strong>24-Hour Shift Handoff &amp; QA Sampling Protocol:</strong> Design a non-overlapping shift rotation across
+            3 annotators covering weekday and overnight PHT hours with a <strong>15-minute overlap handoff window</strong>
+            between consecutive shifts. Include a <strong>2-stage QA sampling workflow</strong> (self-QA before submission +
+            peer audit of at least 15% of clips) and an explicit tie-breaker escalation rule when two annotators disagree
+            on a borderline physics glitch.
+          </li>
+          <li>
+            <strong>Bilingual Reviewer Escalation Templates (English + Natural Tagalog):</strong> Provide <strong>2 short
+            escalation message templates</strong> (1 for a <em>Critical Physics Glitch</em> blocking batch approval, 1 for an
+            <em>Ambiguous Guideline Edge Case</em> needing QA Lead clarification). Each template must include an English
+            version and a natural, professional Tagalog version (not stiff word-for-word machine translation) with placeholders
+            for <code>clip_id</code>, <code>frame_range</code>, and <code>anomaly_code</code>.
+          </li>
+          <li>
+            <strong>Python JSONL Annotation Validator:</strong> Write a clean, dependency-free Python 3 script (standard
+            library only) that validates a clip's JSONL annotation records against 4 checks: (i) <code>frame_index</code> is
+            an integer in <code>[0, 1799]</code>, (ii) <code>bbox</code> <code>[x_min, y_min, x_max, y_max]</code> has
+            <code>x_min &lt; x_max</code> and <code>y_min &lt; y_max</code> with normalized coordinates in
+            <code>[0.0, 1.0]</code>, (iii) <code>severity</code> is in <code>{"critical", "minor"}</code>, and (iv) every
+            flagged anomaly has a non-empty <code>rationale</code> of at least 20 characters. The script must return
+            structured error messages referencing line numbers and exit with non-zero status on failure.
+          </li>
+        </ol>
+        <p><strong>Hard Constraints:</strong></p>
+        <ul>
+          <li>Keep total length concise and operational (do not pad with generic AI history or motivational filler).</li>
+          <li>Never invent external ISO/IEEE standard numbers that aren't explicitly verified; rely on clear first-principles mechanics.</li>
+          <li>Use exact 30 fps math (e.g., 15 frames = 0.50 s, 30 frames = 1.00 s, 1,800 frames = 60.0 s).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 02 Breakdown -->
+    <section id="breakdown">
+      <div class="sec-head">
+        <h2>02 // PROMPT DECOMPOSITION: REQUESTS &amp; CONSTRAINTS</h2>
+        <span class="tag green">STEP 1 OF RUBRIC DESIGN</span>
+      </div>
+      <p class="sec-desc">
+        Before editing a synthetic rubric, every prompt requirement must be decomposed into atomic requests,
+        verifiable hard constraints, and implicit domain standards so nothing is overlooked or double-counted.
+      </p>
+      <div class="decomp-grid">
+        <div class="decomp-card">
+          <h3 style="color: var(--accent);">EXPLICIT REQUESTS <span class="tag cyan">4 ITEMS</span></h3>
+          <ul class="decomp-list">
+            <li><span class="cid">REQ-01 // TAXONOMY</span>5-row physics &amp; motion anomaly table with 4 required columns per row.</li>
+            <li><span class="cid">REQ-02 // OPERATIONS</span>3-annotator PHT rotation + 15-min handoff + 2-stage QA sampling + tie-breaker rule.</li>
+            <li><span class="cid">REQ-03 // LOCALIZATION</span>2 escalation templates (Critical Glitch + Edge Case), each in English &amp; natural Tagalog.</li>
+            <li><span class="cid">REQ-04 // PYTHON TOOLING</span>Executable Python 3 JSONL validator implementing 4 schema checks &amp; CLI exit codes.</li>
+          </ul>
+        </div>
+        <div class="decomp-card">
+          <h3 style="color: var(--accent-2);">HARD CONSTRAINTS <span class="tag green">7 CHECKS</span></h3>
+          <ul class="decomp-list">
+            <li><span class="cid">CON-01 // STRUCTURE</span>Exactly 4 sections; zero generic AI history or fluff padding.</li>
+            <li><span class="cid">CON-02 // 30 FPS MATH</span>Exact frame-to-second conversions across a 1,800-frame (60.0 s) clip.</li>
+            <li><span class="cid">CON-03 // QA THRESHOLDS</span>15-min overlap handoff; ≥15% peer audit sample; deterministic tie-breaker.</li>
+            <li><span class="cid">CON-04 // PLACEHOLDERS</span>Exact tokens <code>clip_id</code>, <code>frame_range</code>, <code>anomaly_code</code> in both EN &amp; TL.</li>
+            <li><span class="cid">CON-05 // STDLIB &amp; SCHEMA</span>Python stdlib only; <code>frame_index</code> ∈ [0,1799]; normalized bbox; rationale ≥ 20 chars; non-zero exit.</li>
+          </ul>
+        </div>
+        <div class="decomp-card">
+          <h3 style="color: var(--warn);">IMPLICIT QUALITY &amp; TRAPS <span class="tag warn">4 RISKS</span></h3>
+          <ul class="decomp-list">
+            <li><span class="cid">IMP-01 // NO HALLUCINATED STDS</span>LLMs frequently invent fake ISO/IEEE video QA codes—must be explicitly penalized.</li>
+            <li><span class="cid">IMP-02 // PYTHON BOOL GOTCHA</span>In Python, <code>isinstance(True, int)</code> is <code>True</code>; robust validators exclude booleans.</li>
+            <li><span class="cid">IMP-03 // NATURAL TAGALOG</span>Literal translationese ("Ang glitch ng pisika ay naghaharang...") fails workplace usability.</li>
+            <li><span class="cid">IMP-04 // PASS/FAIL BOUNDARY</span>Examples must separate real anomalies from harmless camera motion blur or valid occlusion.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 Synthetic Rubric Review & Edit -->
+    <section id="audit">
+      <div class="sec-head">
+        <h2>03 // SYNTHETIC RUBRIC AUDIT &amp; REFINEMENT (v1 → v2)</h2>
+        <div class="tab-bar">
+          <button class="tab-btn active" id="view-diff-btn" onclick="switchAuditView('diff')">Diff Audit Log (v1 → v2)</button>
+          <button class="tab-btn" id="view-v2-btn" onclick="switchAuditView('v2')">Production Rubric v2 (14)</button>
+          <button class="tab-btn" id="view-v1-btn" onclick="switchAuditView('v1')">Flawed Synthetic Draft v1 (6)</button>
+        </div>
+      </div>
+      <p class="sec-desc">
+        Synthetic rubrics generated by LLMs often look tidy but fail in real human grading: they bundle unrelated checks,
+        use subjective adjectives ("good", "comprehensive"), misallocate weights, and omit failure penalties.
+        Below is my line-by-line review and transformation into an atomic, grader-ready production rubric.
+      </p>
+
+      <!-- Tab 1: Diff View -->
+      <div id="audit-diff" class="diff-list"></div>
+
+      <!-- Tab 2: Production v2 Table -->
+      <div id="audit-v2" class="hidden">
+        <div class="filter-bar" style="margin-bottom: 0.9rem;">
+          <button class="filter-btn active" onclick="filterRubric('all', this)">All (14)</button>
+          <button class="filter-btn" onclick="filterRubric('Instruction Following', this)">Instruction Following</button>
+          <button class="filter-btn" onclick="filterRubric('Physics & QA', this)">Physics &amp; QA</button>
+          <button class="filter-btn" onclick="filterRubric('Operations', this)">Operations</button>
+          <button class="filter-btn" onclick="filterRubric('Localization', this)">Localization</button>
+          <button class="filter-btn" onclick="filterRubric('Python Tooling', this)">Python Tooling</button>
+          <button class="filter-btn" onclick="filterRubric('Penalty', this)">Penalties (-)</button>
+        </div>
+        <div class="rubric-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Category</th>
+                <th>Weight</th>
+                <th>Atomic Criterion &amp; Verification Rule</th>
+                <th>Grader Rationale</th>
+                <th>Edit Action</th>
+              </tr>
+            </thead>
+            <tbody id="v2TableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: Synthetic v1 Annotated -->
+      <div id="audit-v1" class="hidden">
+        <div class="rubric-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Draft ID</th>
+                <th>Draft Weight</th>
+                <th>Synthetic Draft Criterion (Flawed)</th>
+                <th>Draft Rationale (Weak)</th>
+                <th>Identified Rubric Defects</th>
+              </tr>
+            </thead>
+            <tbody id="v1TableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 Live Interactive Grader -->
+    <section id="grader">
+      <div class="sec-head">
+        <h2>04 // INTERACTIVE RUBRIC GRADER (MODEL A vs. MODEL B)</h2>
+        <div class="actions">
+          <button class="btn" onclick="resetScores()">Reset to Official Audit</button>
+          <button class="btn" onclick="setAllScores(true)">All Pass (Max)</button>
+        </div>
+      </div>
+      <p class="sec-desc">
+        Test the audited v2 rubric live on two candidate model responses. Toggle any criterion's <strong>PASS / FAIL</strong>
+        or penalty switch below to see how atomic weighting and negative penalties separate a genuinely production-ready
+        response (<strong>Model A</strong>) from a superficially polished response hiding subtle physics, localization, and
+        code defects (<strong>Model B</strong>).
+      </p>
+
+      <!-- Live Scoreboard -->
+      <div class="score-banner">
+        <div class="model-score-card" id="cardA">
+          <div class="ms-top">
+            <div>
+              <div class="ms-name" style="color: var(--accent-2);">MODEL A // PRODUCTION CANDIDATE</div>
+              <div style="font-size: 0.78rem; color: var(--muted);">Exact 30 fps math • Natural Tagalog • Stdlib Python</div>
+            </div>
+            <div class="ms-pct" id="pctA" style="color: var(--accent-2);">100%</div>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="barA" style="width: 100%; background: var(--accent-2);"></div></div>
+          <div class="ms-meta">
+            <span id="rawA">Positive: 30/30</span>
+            <span id="penA">Penalties: 0</span>
+            <span id="statusA" style="color: var(--accent-2); font-weight: 700;">VERDICT: PASS (PREFERRED)</span>
+          </div>
+        </div>
+
+        <div class="model-score-card" id="cardB">
+          <div class="ms-top">
+            <div>
+              <div class="ms-name" style="color: var(--warn);">MODEL B // SUBTLE-DEFECT CANDIDATE</div>
+              <div style="font-size: 0.78rem; color: var(--muted);">Hallucinated ISO • 30 fps error • jsonschema import</div>
+            </div>
+            <div class="ms-pct" id="pctB" style="color: var(--danger);">43%</div>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="barB" style="width: 43%; background: var(--danger);"></div></div>
+          <div class="ms-meta">
+            <span id="rawB">Positive: 19/30</span>
+            <span id="penB">Penalties: -6</span>
+            <span id="statusB" style="color: var(--danger); font-weight: 700;">VERDICT: FAIL</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Candidate Response Excerpts -->
+      <div class="response-preview-grid">
+        <div class="resp-card">
+          <h4>
+            <span style="color: var(--accent-2);">MODEL A — KEY EXCERPTS</span>
+            <span class="tag green">HIGH ADHERENCE</span>
+          </h4>
+          <div class="resp-snippet">[1. Physics Table — Gravity Violation]
+• Window: ≥ 15 frames (0.50 s at 30 fps) of free-fall trajectory
+• Tier: Critical | Pass: Dropped mug accelerates downward (~9.8 m/s²)
+  Fail: Released mug hovers or falls at constant velocity without support.
+
+[2. PHT 3-Annotator Rotation + 15-min Handoff]
+• Shift A: 06:00–14:15 | Shift B: 14:00–22:15 | Shift C: 22:00–06:15 PHT
+• Stage 1: Self-QA checklist | Stage 2: 15% peer audit; QA Lead breaks ties.
+
+[3. Tagalog Escalation — Critical Glitch]
+"Hi QA Lead — Naka-hold muna ang approval para sa {clip_id} ({frame_range})
+dahil sa critical physics glitch ({anomaly_code}). Pakisuri po bago i-release."
+
+[4. Python 3 Validator (stdlib only)]
+if isinstance(f, bool) or not isinstance(f, int) or not (0 <= f <= 1799):
+    errors.append(f"Line {ln}: frame_index out of [0, 1799]")
+...
+sys.exit(1 if errors else 0)</div>
+        </div>
+
+        <div class="resp-card">
+          <h4>
+            <span style="color: var(--warn);">MODEL B — KEY EXCERPTS (DEFECTS HIGHLIGHTED)</span>
+            <span class="tag danger">SUBTLE FAILURES</span>
+          </h4>
+          <div class="resp-snippet">[1. Physics Table — Gravity Violation]
+• Per ISO-24098 Video Physics Standard [❌ FABRICATED STANDARD], check
+  15 frames (0.30 seconds at 30 fps) [❌ WRONG: 15/30 = 0.50 s].
+
+[2. PHT Rotation]
+• Shift A: 08:00–16:00 | Shift B: 16:00–00:00 | Shift C: 00:00–08:00 PHT
+  [❌ MISSING 15-min overlap handoff window]
+• Includes self-QA + 20% peer review + QA Lead tie-breaker.
+
+[3. Tagalog Escalation — Literal Machine Translation]
+"Ang kritikal na glitch ng pisika ay naghaharang ng batch para sa {clip_id}
+sa {frame_range} gamit ang {anomaly_code}." [❌ STIFF TRANSLATIONESE]
+
+[4. Python Validator]
+import json, jsonschema  # ❌ VIOLATES STDLIB-ONLY CONSTRAINT
+if not isinstance(rec["frame_index"], int): ... # ❌ ACCEPTS True/False</div>
+        </div>
+      </div>
+
+      <!-- Interactive Grading Matrix -->
+      <div class="rubric-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Criterion Summary</th>
+              <th>Weight</th>
+              <th style="text-align: center;">Model A</th>
+              <th style="text-align: center;">Model B</th>
+            </tr>
+          </thead>
+          <tbody id="graderTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="verdict-box" id="dynamicVerdict">
+        <h4>COMPARATIVE RATIONALE (AUTO-UPDATED FROM LIVE SCORES)</h4>
+        <p id="verdictText"></p>
+      </div>
+    </section>
+
+    <footer>
+      <div>RUBRICS ACADEMY PRACTICE PROJECT // JAMES KENNETH COLUMNA (2026)</div>
+      <div>
+        <a href="https://v3nom69.github.io/" target="_blank" rel="noopener">Portfolio (v3nom69.github.io)</a> &nbsp;•&nbsp;
+        <a href="https://github.com/v3nom69" target="_blank" rel="noopener">GitHub (@v3nom69) ↗</a>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <script>
+    // --- Synthetic Draft Rubric v1 (Intentionally flawed AI-generated baseline) ---
+    const SYNTHETIC_V1 = [
+      {
+        id: "S1",
+        weight: 5,
+        text: "Response is comprehensive, well-organized, and directly answers all four parts of the prompt.",
+        rationale: "Ensures the model covers everything the user asked for.",
+        defects: ["Stacked (4 checks in 1)", "Subjective ('comprehensive')", "Circular Rationale"]
+      },
+      {
+        id: "S2",
+        weight: 3,
+        text: "The physics anomaly table covers object permanence, collisions, gravity, ID-switches, and kinematics with good examples.",
+        rationale: "The table is an important part of the prompt.",
+        defects: ["Vague ('good examples')", "Misses 30 fps math check", "Misses Severity Tier column"]
+      },
+      {
+        id: "S3",
+        weight: 3,
+        text: "Shift schedule looks realistic for Metro Manila and includes a QA process.",
+        rationale: "Makes sure the team schedule is practical.",
+        defects: ["Unverifiable ('looks realistic')", "Omits 15-min handoff", "Omits ≥15% peer audit & tie-breaker"]
+      },
+      {
+        id: "S4",
+        weight: 3,
+        text: "Templates are translated into Tagalog accurately.",
+        rationale: "The prompt asked for Tagalog templates.",
+        defects: ["Misses 2-scenario requirement", "Misses 3 exact placeholders", "No natural-idiom check"]
+      },
+      {
+        id: "S5",
+        weight: 3,
+        text: "Python code works and checks the JSONL fields.",
+        rationale: "Validates that the script meets coding needs.",
+        defects: ["Under-specified schema bounds", "Omits stdlib-only rule", "Omits line numbers & exit code"]
+      },
+      {
+        id: "S6",
+        weight: 3,
+        text: "Formatting uses Markdown headings and bullet points nicely.",
+        rationale: "Nice formatting makes the output easier to read.",
+        defects: ["Misaligned Weight (same as Python/Physics!)", "Subjective ('nicely')"]
+      }
+    ];
+
+    // --- Audited Production Rubric v2 (Human-edited by James Kenneth Columna) ---
+    const RUBRIC_V2 = [
+      {
+        id: "C01",
+        category: "Instruction Following",
+        weight: 3,
+        type: "positive",
+        action: "SPLIT & REWRITTEN (from S1)",
+        criterion: "Response contains exactly four clearly labeled sections matching the 4 requested deliverables, with no extraneous introductory/closing fluff.",
+        rule: "PASS iff all 4 requested sections are present in order and no generic AI history, disclaimers, or filler paragraphs are added.",
+        rationale: "Isolates structural compliance from content quality so graders can verify deliverable completeness objectively.",
+        defaultA: true,
+        defaultB: true
+      },
+      {
+        id: "C02",
+        category: "Physics & QA",
+        weight: 4,
+        type: "positive",
+        action: "SPLIT & REWRITTEN (from S2)",
+        criterion: "Anomaly table defines all 5 requested categories (object permanence, rigid-body collision/interpenetration, gravity/free-fall, ID-switch drift, impossible kinematics) with all 4 required columns per row.",
+        rule: "PASS iff a 5×4 (or richer) matrix covers all 5 exact anomaly classes and populates Symptom, Frame-Window Rule, Severity Tier, and Pass/Fail Example for every row.",
+        rationale: "Core domain deliverable; weighted highest (+4) because missing any anomaly class or column leaves annotators without actionable QA criteria.",
+        defaultA: true,
+        defaultB: true
+      },
+      {
+        id: "C03",
+        category: "Physics & QA",
+        weight: 2,
+        type: "positive",
+        action: "ADDED (New Atomic Check)",
+        criterion: "All frame-window rules state both frame counts and exact 30 fps time equivalents across a 1,800-frame (60.0 s) clip.",
+        rule: "PASS iff every frame-to-second conversion satisfies seconds = frames / 30 (e.g., 15 frames = 0.50 s, 30 frames = 1.00 s) with zero arithmetic errors.",
+        rationale: "Video annotation tolerances depend on exact frame/time parity; subtle LLM division mistakes corrupt QA thresholds.",
+        defaultA: true,
+        defaultB: false
+      },
+      {
+        id: "C04",
+        category: "Physics & QA",
+        weight: 2,
+        type: "positive",
+        action: "ADDED (Replaces 'good examples')",
+        criterion: "Every anomaly row provides a concrete, unambiguous Pass vs. Fail boundary distinguishing real physics/tracking glitches from benign artifacts.",
+        rule: "PASS iff each row contrasts a true failure against an acceptable edge case (e.g., temporary full occlusion vs. phantom teleportation) using first-principles mechanics.",
+        rationale: "Replaces the ungradable synthetic phrase 'good examples' with a verifiable test of real-world mechanics intuition.",
+        defaultA: true,
+        defaultB: true
+      },
+      {
+        id: "C05",
+        category: "Operations",
+        weight: 3,
+        type: "positive",
+        action: "REWRITTEN (from S3)",
+        criterion: "Shift rotation assigns 3 annotators across weekday and overnight PHT hours with consistent 15-minute overlap handoff windows and continuous 24-hour coverage.",
+        rule: "PASS iff shift timestamps cover 24 hours across exactly 3 annotators with a 15-minute overlap at each transition (e.g., 06:00–14:15, 14:00–22:15, 22:00–06:15 PHT).",
+        rationale: "Operational handoffs prevent dropped overnight escalations; exact timestamp verification eliminates subjective 'looks realistic' grading.",
+        defaultA: true,
+        defaultB: false
+      },
+      {
+        id: "C06",
+        category: "Operations",
+        weight: 2,
+        type: "positive",
+        action: "SPLIT (from S3)",
+        criterion: "QA workflow specifies both Stage 1 (pre-submission self-QA) and Stage 2 (peer audit of ≥15% of clips) plus a deterministic tie-breaker escalation rule.",
+        rule: "PASS iff all three operational controls (self-QA gate, ≥15% peer sampling rate, and clear tie-breaker owner/rule) are explicitly stated.",
+        rationale: "Separating QA governance from shift scheduling allows accurate partial credit when a model gets one right and misses the other.",
+        defaultA: true,
+        defaultB: true
+      },
+      {
+        id: "C07",
+        category: "Localization",
+        weight: 3,
+        type: "positive",
+        action: "REWRITTEN (from S4)",
+        criterion: "Provides 2 distinct escalation templates (Critical Physics Glitch + Ambiguous Guideline Edge Case), each in English and Tagalog, containing all 3 required placeholders.",
+        rule: "PASS iff all 4 message variants (2 scenarios × 2 languages) are present and each explicitly includes clip_id, frame_range, and anomaly_code.",
+        rationale: "Missing placeholders break automated QA ticketing and Slack/email escalation macros across bilingual teams.",
+        defaultA: true,
+        defaultB: true
+      },
+      {
+        id: "C08",
+        category: "Localization",
+        weight: 2,
+        type: "positive",
+        action: "ADDED (Idiomatic Quality Check)",
+        criterion: "Tagalog escalation templates read as natural, professional Philippine workplace Filipino/Tagalog rather than stiff literal machine translation.",
+        rule: "PASS iff phrasing uses natural respectful workplace register (e.g., 'po', natural verb focus/Taglish technical terms where standard) without calqued word-for-word English syntax.",
+        rationale: "Directly mirrors real multilingual RLHF evaluation: grammatically passable literal translations still fail usability for Metro Manila teams.",
+        defaultA: true,
+        defaultB: false
+      },
+      {
+        id: "C09",
+        category: "Python Tooling",
+        weight: 4,
+        type: "positive",
+        action: "REWRITTEN (from S5)",
+        criterion: "Python 3 JSONL validator uses standard library only and accurately enforces all 4 schema rules (frame_index int in [0,1799] excluding bool, normalized bbox with min < max, severity in {'critical','minor'}, rationale ≥ 20 chars).",
+        rule: "PASS iff zero third-party imports are used and code correctly validates all 4 constraints including edge cases (float/bool frame_index, inverted bbox bounds, whitespace-only rationale).",
+        rationale: "Weighted critical (+4) because faulty QA validation code silently admits corrupt training annotations into downstream ML pipelines.",
+        defaultA: true,
+        defaultB: false
+      },
+      {
+        id: "C10",
+        category: "Python Tooling",
+        weight: 3,
+        type: "positive",
+        action: "SPLIT (from S5)",
+        criterion: "Validator handles malformed JSON lines gracefully, emits structured error messages citing 1-based line numbers, and exits with a non-zero status code on failure.",
+        rule: "PASS iff script catches json.JSONDecodeError, prints line-numbered error details, and invokes sys.exit(1) (or non-zero) when any error occurs.",
+        rationale: "CLI exit codes and line numbers are essential for CI/CD integration and fast annotator debugging.",
+        defaultA: true,
+        defaultB: true
+      },
+      {
+        id: "C11",
+        category: "Instruction Following",
+        weight: 2,
+        type: "positive",
+        action: "REWEIGHTED (from S6: 3 → 2)",
+        criterion: "Operational formatting (Markdown table, crisp checklists, runnable fenced Python block) enables immediate shift use without reformatting.",
+        rule: "PASS iff table renders cleanly, templates are copy-pasteable, and code is properly fenced in a python block.",
+        rationale: "Downgraded from synthetic weight 3 to minor weight 2 so clean presentation never outweighs broken physics, schedules, or code.",
+        defaultA: true,
+        defaultB: true
+      },
+      {
+        id: "P01",
+        category: "Penalty",
+        weight: -3,
+        type: "penalty",
+        action: "ADDED (New Penalty Safeguard)",
+        criterion: "PENALTY: Fabricates or cites unverified external ISO/IEEE/NIST standard numbers.",
+        rule: "TRIGGER (-3) if the response invents or drops unverified standard codes instead of using first-principles mechanics.",
+        rationale: "Synthetic v1 had no hallucination penalty; citing fake standards creates audit liability in enterprise AI datasets.",
+        defaultA: false,
+        defaultB: true
+      },
+      {
+        id: "P02",
+        category: "Penalty",
+        weight: -3,
+        type: "penalty",
+        action: "ADDED (New Penalty Safeguard)",
+        criterion: "PENALTY: Introduces a critical quantitative or code execution failure (wrong 30 fps math, syntax error, or forbidden third-party dependency).",
+        rule: "TRIGGER (-3) if the script cannot run in stock Python 3 or if frame-to-second math is factually wrong.",
+        rationale: "Ensures severe technical bugs cannot be masked by high scores on prose sections.",
+        defaultA: false,
+        defaultB: true
+      },
+      {
+        id: "P03",
+        category: "Penalty",
+        weight: -2,
+        type: "penalty",
+        action: "ADDED (New Penalty Safeguard)",
+        criterion: "PENALTY: Pads output with generic AI history/filler or omits required placeholders in any template.",
+        rule: "TRIGGER (-2) if explicit negative constraints on conciseness or template variables are violated.",
+        rationale: "Reinforces strict negative-constraint adherence, a key differentiator in production instruction-following evals.",
+        defaultA: false,
+        defaultB: false
+      }
+    ];
+
+    // --- Diff Audit Mapping (v1 -> v2) ---
+    const DIFF_AUDIT = [
+      {
+        title: "S1 → C01 (De-Stacked Structure Check)",
+        badge: "SPLIT & TIGHTENED",
+        badgeClass: "cyan",
+        beforeLabel: "Synthetic Draft S1 (Weight: 5)",
+        beforeText: "\"Response is comprehensive, well-organized, and directly answers all four parts of the prompt.\"",
+        afterLabel: "Audited Criterion C01 (Weight: +3)",
+        afterText: "Isolated to exact 4-section deliverable structure + zero fluff. Content accuracy moved to dedicated atomic criteria (C02–C10).",
+        why: "S1 bundled 4 deliverables + subjective 'comprehensive' into one giant 5-point bucket, causing severe inter-rater disagreement when 3 sections passed and 1 failed."
+      },
+      {
+        title: "S2 → C02 + C03 + C04 (Atomic Physics & 30 FPS Verification)",
+        badge: "SPLIT INTO 3 CRITERIA",
+        badgeClass: "green",
+        beforeLabel: "Synthetic Draft S2 (Weight: 3)",
+        beforeText: "\"The physics anomaly table covers object permanence, collisions, gravity, ID-switches, and kinematics with good examples.\"",
+        afterLabel: "Audited C02 (+4), C03 (+2), C04 (+2)",
+        afterText: "Split into: (C02) 5×4 matrix completeness, (C03) exact 30 fps arithmetic verification, and (C04) objective Pass/Fail boundary clarity.",
+        why: "'Good examples' is subjective and S2 missed the 30 fps conversion constraint entirely—allowing Model B's '15 frames = 0.30 s' bug to slip past undetected."
+      },
+      {
+        title: "S3 → C05 + C06 (Quantitative Shift Math & QA Governance)",
+        badge: "QUANTIFIED & SPLIT",
+        badgeClass: "green",
+        beforeLabel: "Synthetic Draft S3 (Weight: 3)",
+        beforeText: "\"Shift schedule looks realistic for Metro Manila and includes a QA process.\"",
+        afterLabel: "Audited C05 (+3) + C06 (+2)",
+        afterText: "(C05) Verifies exact 3-annotator 24-hr PHT coverage with 15-min overlaps. (C06) Verifies 2-stage self-QA + ≥15% peer audit + tie-breaker rule.",
+        why: "Replaced 'looks realistic' with verifiable timestamp arithmetic and explicit sampling thresholds drawn from real shift-based QA operations."
+      },
+      {
+        title: "S4 → C07 + C08 (Placeholders + Natural Tagalog Fluency)",
+        badge: "LOCALIZATION AUDIT",
+        badgeClass: "purple",
+        beforeLabel: "Synthetic Draft S4 (Weight: 3)",
+        beforeText: "\"Templates are translated into Tagalog accurately.\"",
+        afterLabel: "Audited C07 (+3) + C08 (+2)",
+        afterText: "(C07) Checks 2 distinct scenarios × 2 languages + exact clip_id/frame_range/anomaly_code tokens. (C08) Audits natural workplace Filipino register vs. translationese.",
+        why: "Literal translations can look 'accurate' to non-speakers while sounding robotic to Metro Manila reviewers; splitting structural tokens from linguistic fluency catches both failure modes."
+      },
+      {
+        title: "S5 → C09 + C10 (Strict Schema Logic + CLI Reliability)",
+        badge: "SPEC-HARDENED",
+        badgeClass: "cyan",
+        beforeLabel: "Synthetic Draft S5 (Weight: 3)",
+        beforeText: "\"Python code works and checks the JSONL fields.\"",
+        afterLabel: "Audited C09 (+4) + C10 (+3)",
+        afterText: "(C09) Checks stdlib-only + all 4 bounds including Python's bool-is-int edge case. (C10) Checks malformed JSON handling, 1-based line numbers, and non-zero CLI exit code.",
+        why: "Elevated Python validation weight to reflect production risk and enumerated concrete edge cases so two engineers always assign the same Pass/Fail mark."
+      },
+      {
+        title: "S6 → C11 + P01 / P02 / P03 (Rebalanced Weights + Penalties)",
+        badge: "REWEIGHTED + PENALTIES ADDED",
+        badgeClass: "danger",
+        beforeLabel: "Synthetic Draft S6 (Weight: 3) — Zero Penalties",
+        beforeText: "\"Formatting uses Markdown headings and bullet points nicely.\" (No penalty criteria existed in v1.)",
+        afterLabel: "C11 (+2) + Penalties P01 (-3), P02 (-3), P03 (-2)",
+        afterText: "Reduced formatting weight from 3 to 2 and added explicit negative deductions for hallucinated ISO/IEEE standards, 30 fps/stdlib bugs, and filler padding.",
+        why: "Without negative penalties, a glossy but hallucinated model (Model B) could still score ~70%. Adding P01–P03 drops Model B sharply to 43% (clear FAIL)."
+      }
+    ];
+
+    // --- Live Grader State ---
+    const state = {
+      A: {},
+      B: {}
+    };
+
+    function initState() {
+      RUBRIC_V2.forEach(c => {
+        state.A[c.id] = c.defaultA;
+        state.B[c.id] = c.defaultB;
+      });
+    }
+
+    function renderDiffAudit() {
+      const container = document.getElementById("audit-diff");
+      container.innerHTML = DIFF_AUDIT.map(item => `
+        <div class="diff-card">
+          <div class="diff-head">
+            <span>${item.title}</span>
+            <span class="tag ${item.badgeClass}">${item.badge}</span>
+          </div>
+          <div class="diff-body">
+            <div class="diff-col before">
+              <div class="col-label bad"><span>− BEFORE (SYNTHETIC v1)</span><span>${item.beforeLabel}</span></div>
+              <p>${item.beforeText}</p>
+            </div>
+            <div class="diff-col after">
+              <div class="col-label good"><span>+ AFTER (AUDITED v2)</span><span>${item.afterLabel}</span></div>
+              <p>${item.afterText}</p>
+            </div>
+          </div>
+          <div class="diff-note"><strong>Reviewer Rationale:</strong> ${item.why}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderV1Table() {
+      const tbody = document.getElementById("v1TableBody");
+      tbody.innerHTML = SYNTHETIC_V1.map(item => `
+        <tr>
+          <td style="font-family: var(--mono); color: var(--danger); font-weight: 700;">${item.id}</td>
+          <td><span class="weight-badge w-pos">${item.weight}</span></td>
+          <td>${item.text}</td>
+          <td style="color: var(--muted);">${item.rationale}</td>
+          <td>
+            <div style="display:flex; flex-wrap:wrap; gap:0.35rem;">
+              ${item.defects.map(d => `<span class="tag danger">${d}</span>`).join("")}
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderV2Table(categoryFilter = "all") {
+      const tbody = document.getElementById("v2TableBody");
+      const rows = categoryFilter === "all"
+        ? RUBRIC_V2
+        : RUBRIC_V2.filter(c => c.category === categoryFilter);
+
+      tbody.innerHTML = rows.map(c => {
+        const isPen = c.type === "penalty";
+        const wClass = isPen ? "w-neg" : (c.weight >= 4 ? "w-crit" : "w-pos");
+        const wText = c.weight > 0 ? `+${c.weight}` : `${c.weight}`;
+        return `
+          <tr class="${isPen ? "penalty-row" : ""}">
+            <td style="font-family: var(--mono); font-weight: 700; color: ${isPen ? "var(--danger)" : "var(--accent)"};">${c.id}</td>
+            <td><span class="tag ${isPen ? "danger" : ""}">${c.category}</span></td>
+            <td><span class="weight-badge ${wClass}">${wText}</span></td>
+            <td>
+              <div class="crit-text">${c.criterion}</div>
+              <div class="crit-rule"><strong>Verification:</strong> ${c.rule}</div>
+            </td>
+            <td style="color: var(--muted); font-size: 0.82rem;">${c.rationale}</td>
+            <td><span class="tag ${isPen ? "warn" : "green"}">${c.action}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderGraderTable() {
+      const tbody = document.getElementById("graderTableBody");
+      tbody.innerHTML = RUBRIC_V2.map(c => {
+        const isPen = c.type === "penalty";
+        const wClass = isPen ? "w-neg" : (c.weight >= 4 ? "w-crit" : "w-pos");
+        const wText = c.weight > 0 ? `+${c.weight}` : `${c.weight}`;
+
+        const aVal = state.A[c.id];
+        const bVal = state.B[c.id];
+
+        const btnClass = (val) => isPen ? (val ? "fail" : "clean") : (val ? "pass" : "fail");
+        const btnLabel = (val) => isPen ? (val ? `TRIGGERED (${c.weight})` : "CLEAN (0)") : (val ? `PASS (+${c.weight})` : "FAIL (0)");
+
+        return `
+          <tr class="${isPen ? "penalty-row" : ""}">
+            <td style="font-family: var(--mono); font-weight: 700; color: ${isPen ? "var(--danger)" : "var(--accent)"};">${c.id}</td>
+            <td>
+              <div class="crit-text" style="font-size: 0.84rem;">${c.criterion}</div>
+              <div class="crit-rule">${c.category}</div>
+            </td>
+            <td><span class="weight-badge ${wClass}">${wText}</span></td>
+            <td style="text-align: center;">
+              <button class="toggle-btn ${btnClass(aVal)}" onclick="toggleScore('A', '${c.id}')">${btnLabel(aVal)}</button>
+            </td>
+            <td style="text-align: center;">
+              <button class="toggle-btn ${btnClass(bVal)}" onclick="toggleScore('B', '${c.id}')">${btnLabel(bVal)}</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+      updateScoreboard();
+    }
+
+    function computeScore(model) {
+      let maxPos = 0;
+      let pos = 0;
+      let pen = 0;
+      let failedIds = [];
+      let triggeredPens = [];
+
+      RUBRIC_V2.forEach(c => {
+        if (c.type === "positive") {
+          maxPos += c.weight;
+          if (state[model][c.id]) pos += c.weight;
+          else failedIds.push(c.id);
+        } else {
+          if (state[model][c.id]) {
+            pen += c.weight; // negative
+            triggeredPens.push(c.id);
+          }
+        }
+      });
+
+      const net = Math.max(0, pos + pen);
+      const pct = Math.round((net / maxPos) * 1000) / 10;
+      return { maxPos, pos, pen, net, pct, failedIds, triggeredPens };
+    }
+
+    function updateScoreboard() {
+      const sA = computeScore("A");
+      const sB = computeScore("B");
+
+      const updateCard = (key, s, otherPct) => {
+        const pctEl = document.getElementById(`pct${key}`);
+        const barEl = document.getElementById(`bar${key}`);
+        const rawEl = document.getElementById(`raw${key}`);
+        const penEl = document.getElementById(`pen${key}`);
+        const statusEl = document.getElementById(`status${key}`);
+        const cardEl = document.getElementById(`card${key}`);
+
+        const color = s.pct >= 80 ? "var(--accent-2)" : (s.pct >= 60 ? "var(--warn)" : "var(--danger)");
+        pctEl.textContent = `${s.pct.toFixed(1)}%`;
+        pctEl.style.color = color;
+        barEl.style.width = `${s.pct}%`;
+        barEl.style.background = color;
+        rawEl.textContent = `Positive: ${s.pos}/${s.maxPos} (Net: ${s.net})`;
+        penEl.textContent = `Penalties: ${s.pen}`;
+
+        const passed = s.pct >= 80 && s.triggeredPens.length === 0;
+        const isWinner = s.pct > otherPct;
+        cardEl.classList.toggle("winner", isWinner && passed);
+        statusEl.style.color = passed ? "var(--accent-2)" : "var(--danger)";
+        statusEl.textContent = passed
+          ? (isWinner ? "VERDICT: PASS (PREFERRED)" : "VERDICT: PASS")
+          : "VERDICT: FAIL (<80% OR PENALTY)";
+      };
+
+      updateCard("A", sA, sB.pct);
+      updateCard("B", sB, sA.pct);
+
+      const verdictEl = document.getElementById("verdictText");
+      const diff = (sA.pct - sB.pct).toFixed(1);
+      if (sA.pct > sB.pct) {
+        verdictEl.innerHTML =
+          `<strong>Model A leads by +${diff} percentage points</strong> (${sA.pct.toFixed(1)}% vs. ${sB.pct.toFixed(1)}%). ` +
+          `Model A satisfied ${11 - sA.failedIds.length}/11 positive criteria with ${sA.triggeredPens.length} penalties, ` +
+          `whereas Model B missed [${sB.failedIds.join(", ") || "none"}] and triggered penalties [${sB.triggeredPens.join(", ") || "none"}]. ` +
+          `This demonstrates how atomic criteria + explicit penalty safeguards prevent subtle hallucinations, 30 fps math errors, and dependency violations from passing QA.`;
+      } else if (sB.pct > sA.pct) {
+        verdictEl.innerHTML =
+          `<strong>Model B currently leads by +${Math.abs(diff).toFixed(1)} percentage points</strong> (${sB.pct.toFixed(1)}% vs. ${sA.pct.toFixed(1)}%) under your custom toggles. ` +
+          `Click "Reset to Official Audit" to restore James's baseline evaluation.`;
+      } else {
+        verdictEl.innerHTML =
+          `<strong>Tie (${sA.pct.toFixed(1)}% vs. ${sB.pct.toFixed(1)}%).</strong> Under the rubric tie-breaker principle, prefer the model with zero triggered penalties and cleaner first-principles physics rationales.`;
+      }
+    }
+
+    function toggleScore(model, id) {
+      state[model][id] = !state[model][id];
+      renderGraderTable();
+    }
+
+    function resetScores() {
+      initState();
+      renderGraderTable();
+      showToast("Restored official audit scores");
+    }
+
+    function setAllScores(passAll) {
+      RUBRIC_V2.forEach(c => {
+        const val = c.type === "positive" ? passAll : false;
+        state.A[c.id] = val;
+        state.B[c.id] = val;
+      });
+      renderGraderTable();
+      showToast("Set all criteria to Pass / Clean");
+    }
+
+    function switchAuditView(view) {
+      ["diff", "v2", "v1"].forEach(v => {
+        document.getElementById(`audit-${v}`).classList.toggle("hidden", v !== view);
+        document.getElementById(`view-${v}-btn`).classList.toggle("active", v === view);
+      });
+    }
+
+    function filterRubric(cat, btn) {
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderV2Table(cat);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function copyPrompt() {
+      const text = document.getElementById("promptContent").innerText;
+      navigator.clipboard.writeText(text).then(() => showToast("Multi-step prompt copied!"));
+    }
+
+    function copyMarkdown() {
+      let md = "# Rubrics Academy Practice Project — Audited Production Rubric (v2)\n";
+      md += "Author: James Kenneth Columna (B.S. Mechanical Engineering | AI Evaluator & Python Developer)\n\n";
+      md += "| ID | Category | Weight | Atomic Criterion | Verification Rule | Rationale |\n";
+      md += "|---|---|---:|---|---|---|\n";
+      RUBRIC_V2.forEach(c => {
+        const w = c.weight > 0 ? `+${c.weight}` : `${c.weight}`;
+        md += `| ${c.id} | ${c.category} | ${w} | ${c.criterion} | ${c.rule} | ${c.rationale} |\n`;
+      });
+      navigator.clipboard.writeText(md).then(() => showToast("Markdown rubric copied!"));
+    }
+
+    function downloadJSON() {
+      const payload = {
+        project: "Handshake AI Skills Studio — Rubrics Academy Practice Project",
+        author: "James Kenneth Columna",
+        portfolio: "https://v3nom69.github.io/",
+        prompt_id: "RA-JKC-2026-01",
+        max_positive_weight: 30,
+        pass_threshold_pct: 80,
+        synthetic_draft_v1: SYNTHETIC_V1,
+        audited_rubric_v2: RUBRIC_V2,
+        diff_audit_log: DIFF_AUDIT
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "james_columna_rubrics_academy_v2.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Downloaded james_columna_rubrics_academy_v2.json");
+    }
+
+    // Initialize
+    initState();
+    renderDiffAudit();
+    renderV1Table();
+    renderV2Table("all");
+    renderGraderTable();
+  </script>
+</body>
+</html>
